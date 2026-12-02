@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.foodapp.mapper.CommunityPostImageMapper">
+
+    <!-- 批量插入帖子图片 -->
+    <insert id="insertBatch">
+        INSERT INTO community_post_image(post_id, image_url, sort_order, create_time)
+        VALUES
+        <foreach collection="imageUrls" item="imageUrl" index="index" separator=",">
+            (#{postId}, #{imageUrl}, #{index}, NOW())
+        </foreach>
+    </insert>
+    
+    <!-- 查询帖子图片 -->
+    <select id="selectImagesByPostId" resultType="java.lang.String">
+        SELECT image_url
+        FROM community_post_image
+        WHERE post_id = #{postId}
+        ORDER BY sort_order ASC
+    </select>
+
+</mapper> 

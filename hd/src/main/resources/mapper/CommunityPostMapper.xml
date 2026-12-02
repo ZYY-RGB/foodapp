@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.foodapp.mapper.CommunityPostMapper">
+
+    <!-- 查询帖子列表 -->
+    <select id="selectPostList" resultMap="postResultMap">
+        SELECT
+            p.*,
+            u.username,
+            u.avatar,
+            (SELECT COUNT(1) FROM community_like l WHERE l.target_id = p.id AND l.target_type = 1 AND l.user_id = #{userId}) AS liked
+        FROM community_post p
+        LEFT JOIN user u ON p.user_id = u.id
+        WHERE p.status = 1
+        <if test="filter == 'popular'">
+            ORDER BY p.like_count DESC, p.create_time DESC
+        </if>
+        <if test="filter == 'latest'">
+            ORDER BY p.create_time DESC
+        </if>
+        <if test="filter == 'all' or filter == null">
+            ORDER BY p.create_time DESC
+        </if>
+    </select>
+
+    <!-- 查询帖子详情 -->
+    <select id="selectPostDetail" resultMap="postResultMap">
+        SELECT
+            p.*,
+            u.username,
+            u.avatar,
+            (SELECT COUNT(1) FROM community_like l WHERE l.target_id = p.id AND l.target_type = 1 AND l.user_id = #{userId}) AS liked
+        FROM community_post p
+        LEFT JOIN user u ON p.user_id = u.id
+        WHERE p.id = #{postId} AND p.status = 1
+    </select>
+
+    <!-- 增加帖子浏览量 -->
+    <update id="increaseViewCount">
+        UPDATE community_post
+        SET view_count = view_count + 1
+        WHERE id = #{postId}
+    </update>
+
+    <!-- 帖子结果映射 -->
+    <resultMap id="postResultMap" type="com.foodapp.model.CommunityPost">
+        <id property="id" column="id" />
+        <result property="title" column="title" />
+        <result property="content" column="content" />
+        <result property="userId" column="user_id" />
+        <result property="viewCount" column="view_count" />
+        <result property="likeCount" column="like_count" />
+        <result property="commentCount" column="comment_count" />
+        <result property="status" column="status" />
+        <result property="createTime" column="create_time" />
+        <result property="updateTime" column="update_time" />
+        <result property="liked" column="liked" jdbcType="INTEGER" javaType="java.lang.Boolean" />
+        
+        <!-- 作者信息映射 -->
+        <association property="author" javaType="com.foodapp.model.User">
+            <id property="id" column="user_id" />
+            <result property="username" column="username" />
+            <result property="avatar" column="avatar" />
+        </association>
+        
+        <!-- 帖子图片映射 -->
+        <collection property="images" ofType="java.lang.String" select="com.foodapp.mapper.CommunityPostImageMapper.selectImagesByPostId" column="id" />
+        
+        <!-- 帖子标签映射 -->
+        <collection property="tags" ofType="java.lang.String" select="com.foodapp.mapper.CommunityTagMapper.selectTagsByPostId" column="id" />
+    </resultMap>
+
+</mapper> 

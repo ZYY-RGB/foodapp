@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.foodapp.mapper.CommunityLikeMapper">
+
+    <!-- 查询用户是否点赞 -->
+    <select id="selectByUserAndTarget" resultType="com.foodapp.model.CommunityLike">
+        SELECT *
+        FROM community_like
+        WHERE user_id = #{userId}
+        AND target_id = #{targetId}
+        AND target_type = #{targetType}
+        AND status = 1
+    </select>
+
+</mapper> 

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.foodapp.mapper.CommunityTagMapper">
+
+    <!-- 批量插入标签 -->
+    <insert id="insertBatch">
+        INSERT INTO community_tag(name, use_count, status, create_time, update_time)
+        VALUES
+        <foreach collection="tags" item="tag" separator=",">
+            (#{tag}, 1, 1, NOW(), NOW())
+        </foreach>
+        ON DUPLICATE KEY UPDATE use_count = use_count + 1
+    </insert>
+    
+    <!-- 查询帖子的标签 -->
+    <select id="selectTagsByPostId" resultType="java.lang.String">
+        SELECT t.name
+        FROM community_tag t
+        JOIN community_post_tag pt ON t.id = pt.tag_id
+        WHERE pt.post_id = #{postId}
+    </select>
+    
+    <!-- 查询热门标签 -->
+    <select id="selectHotTags" resultType="com.foodapp.model.CommunityTag">
+        SELECT *
+        FROM community_tag
+        WHERE status = 1
+        ORDER BY use_count DESC
+        LIMIT #{limit}
+    </select>
+
+</mapper> 

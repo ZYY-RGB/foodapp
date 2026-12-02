@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.foodapp.mapper.SystemMapper">
+
+    <!-- 系统配置结果映射 -->
+    <resultMap id="SystemConfigResultMap" type="com.foodapp.model.SystemConfig">
+        <id column="id" property="id"/>
+        <result column="config_key" property="configKey"/>
+        <result column="config_value" property="configValue"/>
+        <result column="description" property="description"/>
+        <result column="category" property="category"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <!-- 系统日志结果映射 -->
+    <resultMap id="SystemLogResultMap" type="com.foodapp.model.SystemLog">
+        <id column="id" property="id"/>
+        <result column="level" property="level"/>
+        <result column="message" property="message"/>
+        <result column="module" property="module"/>
+        <result column="operation" property="operation"/>
+        <result column="user_id" property="userId"/>
+        <result column="username" property="username"/>
+        <result column="ip_address" property="ipAddress"/>
+        <result column="user_agent" property="userAgent"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <!-- 根据分类查询系统配置 -->
+    <select id="selectConfigsByCategory" resultMap="SystemConfigResultMap">
+        SELECT * FROM system_config 
+        WHERE status = 1
+        <if test="category != null and category != ''">
+            AND category = #{category}
+        </if>
+        ORDER BY id ASC
+    </select>
+
+    <!-- 根据配置键查询配置 -->
+    <select id="selectConfigByKey" resultMap="SystemConfigResultMap">
+        SELECT * FROM system_config 
+        WHERE config_key = #{configKey} AND status = 1
+        LIMIT 1
+    </select>
+
+    <!-- 更新系统配置 -->
+    <update id="updateConfig">
+        UPDATE system_config 
+        SET config_value = #{configValue}, 
+            update_time = #{updateTime}
+        WHERE config_key = #{configKey}
+    </update>
+
+    <!-- 插入系统配置 -->
+    <insert id="insertConfig" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO system_config (config_key, config_value, description, category, status, create_time, update_time)
+        VALUES (#{configKey}, #{configValue}, #{description}, #{category}, #{status}, #{createTime}, #{updateTime})
+    </insert>
+
+    <!-- 查询系统日志 -->
+    <select id="selectLogs" resultMap="SystemLogResultMap">
+        SELECT * FROM system_log 
+        WHERE 1=1
+        <if test="level != null and level != ''">
+            AND level = #{level}
+        </if>
+        <if test="module != null and module != ''">
+            AND module = #{module}
+        </if>
+        ORDER BY create_time DESC
+        <if test="limit != null and limit > 0">
+            LIMIT #{limit}
+        </if>
+    </select>
+
+    <!-- 插入系统日志 -->
+    <insert id="insertLog" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO system_log (level, message, module, operation, user_id, username, ip_address, user_agent, status, create_time)
+        VALUES (#{level}, #{message}, #{module}, #{operation}, #{userId}, #{username}, #{ipAddress}, #{userAgent}, #{status}, #{createTime})
+    </insert>
+
+</mapper>

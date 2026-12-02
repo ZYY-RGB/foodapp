@@ -1,0 +1,69 @@
+# ==========================================
+# 1. IDE & 系统文件
+# ==========================================
+.idea/
+*.iml
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# ==========================================
+# 2. 后端 (Java Spring Boot)
+# ==========================================
+# Maven 构建产物
+target/
+!.mvn/wrapper/maven-wrapper.jar
+.mvn/timing.properties
+# 编译后的类文件和包
+*.class
+*.jar
+*.war
+# 日志
+*.log
+logs/
+
+# ==========================================
+# 3. 前端 (frontend/ 和 hd/ 里的前端部分)
+# ==========================================
+# 依赖包
+node_modules/
+# 构建产物
+dist/
+build/
+# 缓存
+.cache/
+.vite/
+.nuxt/
+.next/
+coverage/
+# 包管理器日志
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ==========================================
+# 4. 项目特有文件夹
+# ==========================================
+# 用户上传的文件（不提交）
+uploads/
+# 临时文件夹（不提交）
+temp/
+
+# ==========================================
+# 5. 敏感配置 & 数据库 (重点！)
+# ==========================================
+# 忽略所有的 Spring Boot 配置文件
+application.properties
+application-*.properties
+application.yml
+application-*.yml
+
+# 忽略本地 SQL 文件
+*.sql
+foodapp.sql
+
+# 环境变量文件
+.env
+.env.local

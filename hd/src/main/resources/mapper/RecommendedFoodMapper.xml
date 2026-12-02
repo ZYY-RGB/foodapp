@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.foodapp.mapper.RecommendedFoodMapper">
+    
+    <resultMap id="foodMap" type="com.foodapp.model.RecommendedFood">
+        <id property="id" column="id"/>
+        <result property="foodId" column="food_id"/>
+        <result property="name" column="name"/>
+        <result property="description" column="description"/>
+        <result property="image" column="image"/>
+        <result property="rating" column="rating"/>
+        <result property="cookTime" column="cook_time"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+    
+    <select id="findAll" resultMap="foodMap">
+        SELECT * FROM recommended_food ORDER BY id DESC
+    </select>
+</mapper> 

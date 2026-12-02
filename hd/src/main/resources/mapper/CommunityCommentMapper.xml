@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.foodapp.mapper.CommunityCommentMapper">
+
+    <!-- 查询帖子的评论列表 -->
+    <select id="selectCommentsByPostId" resultMap="commentResultMap">
+        SELECT
+            c.*,
+            u.username,
+            u.avatar,
+            (SELECT COUNT(1) FROM community_like l WHERE l.target_id = c.id AND l.target_type = 2 AND l.user_id = #{userId}) AS liked
+        FROM community_comment c
+        LEFT JOIN user u ON c.user_id = u.id
+        WHERE c.post_id = #{postId} AND c.status = 1
+        ORDER BY c.create_time ASC
+    </select>
+    
+    <!-- 更新评论点赞数 -->
+    <update id="updateLikeCount">
+        UPDATE community_comment
+        SET like_count = like_count + #{increment}
+        WHERE id = #{commentId} AND (like_count + #{increment}) >= 0
+    </update>
+    
+    <!-- 评论结果映射 -->
+    <resultMap id="commentResultMap" type="com.foodapp.model.CommunityComment">
+        <id property="id" column="id" />
+        <result property="postId" column="post_id" />
+        <result property="userId" column="user_id" />
+        <result property="content" column="content" />
+        <result property="parentId" column="parent_id" />
+        <result property="rootId" column="root_id" />
+        <result property="likeCount" column="like_count" />
+        <result property="status" column="status" />
+        <result property="createTime" column="create_time" />
+        <result property="updateTime" column="update_time" />
+        <result property="liked" column="liked" jdbcType="INTEGER" javaType="java.lang.Boolean" />
+        
+        <!-- 作者信息映射 -->
+        <association property="author" javaType="com.foodapp.model.User">
+            <id property="id" column="user_id" />
+            <result property="username" column="username" />
+            <result property="avatar" column="avatar" />
+        </association>
+    </resultMap>
+
+</mapper> 
